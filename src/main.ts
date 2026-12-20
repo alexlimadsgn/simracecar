@@ -230,7 +230,9 @@ async function start(room: RoomLink | null = null) {
     if (paused && !room) { renderer.render(scene, camera); return; }
 
     const ctl = readControls();
-    if (paused) { ctl.throttle = 0; ctl.steer = 0; ctl.brake = .6; }
+    // freia sem engatar a ré: o câmbio entende freio com o carro parado como pedido de ré
+    const halt = () => { ctl.throttle = 0; ctl.steer = 0; ctl.brake = Math.abs(car.speed) > .8 ? .6 : 0; ctl.handbrake = !ctl.brake; };
+    if (paused) halt();
     if (pressed('KeyR')) respawn();
     if (pressed('KeyC')) hood = !hood;
     if (pressed('KeyN')) sound?.toggle();
@@ -243,7 +245,7 @@ async function start(room: RoomLink | null = null) {
       banner.textContent = String(Math.ceil(countdown));
       if (countdown <= 0) { banner.textContent = 'VAI!'; banner.hidden = false; setTimeout(() => { if (banner.textContent === 'VAI!') banner.hidden = true; }, 900); }
     }
-    if (finished) { ctl.throttle = 0; ctl.brake = .6; ctl.steer = 0; }
+    if (finished) halt();
 
     ghosts.update(now, dt);
     if (deadline > 0) deadline = Math.max(0, deadline - dt);
