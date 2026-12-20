@@ -74,10 +74,10 @@ export class Room extends DurableObject<Env> {
     me.seen = Date.now();
     switch (m.t) {
       case 'p': {
-        if (this.phase !== 'race' || m.r !== this.index || !Array.isArray(m.p) || m.p.length !== 3 || !Array.isArray(m.q) || m.q.length !== 4) return;
-        if (![...m.p, ...m.q, m.v, m.s].every(n => typeof n === 'number' && isFinite(n))) return;
+        if (this.phase !== 'race' || m.r !== this.index || !Array.isArray(m.p) || m.p.length !== 3 || !Array.isArray(m.q) || m.q.length !== 4 || !Array.isArray(m.l) || m.l.length !== 3) return;
+        if (![...m.p, ...m.q, ...m.l, m.k, m.v, m.s].every(n => typeof n === 'number' && isFinite(n))) return;
         me.progress = m.s;
-        const out = JSON.stringify({ t: 'p', r: m.r, p: m.p, q: m.q, v: m.v, s: m.s, b: !!m.b, id: me.id });
+        const out = JSON.stringify({ t: 'p', r: m.r, k: m.k, p: m.p, q: m.q, l: m.l, v: m.v, s: m.s, b: !!m.b, id: me.id });
         for (const other of this.players.keys()) if (other !== ws) { try { other.send(out); } catch { /* conexão já caiu */ } }
         break;
       }

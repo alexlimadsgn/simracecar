@@ -81,7 +81,7 @@ async function start(room: RoomLink | null = null) {
   const view: CarView = buildCar(material, garage.config);
   scene.add(view.root);
 
-  const ghosts = new Ghosts(world, scene, material), rivalCount = room ? 0 : RIVALS;
+  const ghosts = new Ghosts(scene, material), rivalCount = room ? 0 : RIVALS;
   // cada pista é um circuito novo: a anterior é descartada por inteiro
   let track!: Track, mesh: THREE.Mesh | null = null, collider: RAPIER.Collider | null = null, rivals: Rivals | null = null, map!: ReturnType<typeof trackMap>;
   const ground = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
@@ -250,6 +250,7 @@ async function start(room: RoomLink | null = null) {
     acc += dt;
     while (acc >= STEP) {
       prevP.copy(curP); prevQ.copy(curQ);
+      if (room) ghosts.collide(car);
       car.step(STEP, ctl);
       rivals!.step(STEP, going || finished, me);
       world.step();
@@ -292,7 +293,8 @@ async function start(room: RoomLink | null = null) {
 
     if (room?.race && now - poseAt > 66) {
       poseAt = now;
-      room.send({ t: 'p', r: room.race.index, p: [curP.x, curP.y, curP.z], q: [curQ.x, curQ.y, curQ.z, curQ.w], v: car.speed, s: me.s, b: car.brakeOn });
+      const lv = car.body.linvel();
+      room.send({ t: 'p', r: room.race.index, k: now, p: [curP.x, curP.y, curP.z], q: [curQ.x, curQ.y, curQ.z, curQ.w], l: [lv.x, lv.y, lv.z], v: car.speed, s: me.s, b: car.brakeOn });
     }
 
     const alpha = acc / STEP;
